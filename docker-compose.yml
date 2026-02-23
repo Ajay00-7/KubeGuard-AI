@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      - ML_ENGINE_URL=http://ml_engine:8001
+      - HEALING_SERVICE_URL=http://healing_service:8002
+      - SLACK_WEBHOOK_URL=
+    depends_on:
+      - ml_engine
+      - healing_service
+
+  ml_engine:
+    build:
+      context: ./ml_engine
+    ports:
+      - "8001:8001"
+
+  healing_service:
+    build:
+      context: ./healing_service
+    ports:
+      - "8002:8002"
+    environment:
+      - KUBERNETES_IN_CLUSTER=False
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api

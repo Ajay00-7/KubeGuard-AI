@@ -1,0 +1,71 @@
+name: KubeGuard CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and Push API Image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./api
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/kubeguard-api:latest
+
+      - name: Build and Push ML Engine Image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./ml_engine
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/kubeguard-ml-engine:latest
+
+      - name: Build and Push Healing Service Image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./healing_service
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/kubeguard-healing-service:latest
+
+  deploy-to-k8s:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+        
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'latest'
+          
+      - name: Configure Kubernetes Context
+        uses: azure/k8s-set-context@v3
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+          
+      - name: Apply Kubernetes Manifests
+        run: |
+          kubectl apply -f k8s/configmap.yaml
+          kubectl apply -f k8s/api-deployment.yaml
+          kubectl apply -f k8s/ml-engine-deployment.yaml
+          kubectl apply -f k8s/healing-deployment.yaml
+          kubectl apply -f k8s/prometheus-config.yaml
+          kubectl apply -f k8s/hpa.yaml

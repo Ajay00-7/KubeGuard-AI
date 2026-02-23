@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeguard-ml-engine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubeguard-ml-engine
+  template:
+    metadata:
+      labels:
+        app: kubeguard-ml-engine
+    spec:
+      containers:
+      - name: ml-engine
+        image: kubeguard/ml-engine:latest
+        ports:
+        - containerPort: 8001
+        envFrom:
+        - configMapRef:
+            name: kubeguard-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubeguard-ml-engine-service
+spec:
+  selector:
+    app: kubeguard-ml-engine
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8001

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubeguard-config
+data:
+  SLACK_WEBHOOK_URL: "https://example.com/slack-webhook"
+  PREDICTION_THRESHOLD: "0.8"
+  ML_ENGINE_URL: "http://kubeguard-ml-engine-service"
+  HEALING_SERVICE_URL: "http://kubeguard-healing-service"

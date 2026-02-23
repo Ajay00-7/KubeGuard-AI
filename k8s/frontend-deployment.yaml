@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeguard-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kubeguard-frontend
+  template:
+    metadata:
+      labels:
+        app: kubeguard-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: kubeguard/frontend:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubeguard-frontend-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: kubeguard-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80

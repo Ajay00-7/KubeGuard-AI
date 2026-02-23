@@ -1,0 +1,19 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Scrape KubeGuard API directly
+  - job_name: 'kubeguard-api'
+    static_configs:
+      - targets: ['kubeguard-api-service.default.svc.cluster.local:8000']
+    
+  # Standard Kubernetes cadvisor/kube-state-metrics scraping would also go here
+  # to collect the actual cluster metrics that the AI Engine will process.
+  - job_name: 'kubernetes-nodes'
+    kubernetes_sd_configs:
+      - role: node
+    scheme: https
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token

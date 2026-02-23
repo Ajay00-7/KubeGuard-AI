@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KubeGuard AI Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="brand">
+            <div class="logo-icon"></div>
+            <h2>KubeGuard AI</h2>
+        </div>
+        <nav>
+            <a href="#" class="active" id="nav-overview">Overview</a>
+            <a href="#" id="nav-anomalies">Anomalies</a>
+            <a href="#" id="nav-healing">Auto-Healing</a>
+            <a href="#" id="nav-settings">Settings</a>
+        </nav>
+        <div class="status-indicator">
+            <div class="dot pulse"></div>
+            <span>System Active</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <div class="header-title">
+                <h1 id="page-title">Cluster Overview</h1>
+                <p>Real-time machine learning monitoring & self-healing</p>
+            </div>
+            <div class="actions">
+                <button class="btn btn-secondary" id="btn-refresh">Refresh Data</button>
+                <button class="btn btn-primary" id="btn-retrain">Retrain AI Model</button>
+            </div>
+        </header>
+
+        <div class="dashboard-grid" id="view-overview">
+            <!-- Metrics Cards -->
+            <div class="card metric-card">
+                <h3>CPU Usage</h3>
+                <div class="value" id="val-cpu">--%</div>
+                <div class="trend" id="trend-cpu">Fetching...</div>
+            </div>
+            <div class="card metric-card">
+                <h3>Memory Usage</h3>
+                <div class="value" id="val-memory">--%</div>
+                <div class="trend" id="trend-memory">Fetching...</div>
+            </div>
+            <div class="card metric-card">
+                <h3>Pod Restarts</h3>
+                <div class="value" id="val-restarts">--</div>
+                <div class="trend warning">Needs attention</div>
+            </div>
+            <div class="card metric-card">
+                <h3>Error Rate</h3>
+                <div class="value" id="val-error">--%</div>
+                <div class="trend" id="trend-error">Fetching...</div>
+            </div>
+
+            <!-- AI Status panel -->
+            <div class="card ai-status-panel span-2">
+                <div class="panel-header">
+                    <h3>AI Engine Status</h3>
+                    <span class="badge badge-success" id="ai-model-status">Model Loaded</span>
+                </div>
+                <div class="panel-body">
+                    <p>Current Anomaly Score: <strong id="val-score" class="text-glow">0.00</strong></p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="score-bar" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Actions -->
+            <div class="card history-panel span-2">
+                <div class="panel-header">
+                    <h3>Recent Auto-Healing Actions</h3>
+                </div>
+                <div class="table-container">
+                    <table id="healing-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Action</th>
+                                <th>Target</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="healing-body">
+                            <!-- Rows injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Anomalies View (Hidden by default) -->
+        <div class="dashboard-grid" id="view-anomalies" style="display: none;">
+            <div class="card span-2" style="grid-column: span 4;">
+                <div class="panel-header">
+                    <h3>Anomaly History</h3>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">Review recent cluster anomalies flagged by
+                    the ML Engine.</p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Service</th>
+                                <th>Anomaly Score</th>
+                                <th>CPU Trigger</th>
+                                <th>Memory Trigger</th>
+                            </tr>
+                        </thead>
+                        <tbody id="anomalies-body">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings View (Hidden by default) -->
+        <div class="dashboard-grid" id="view-settings" style="display: none;">
+            <div class="card span-2">
+                <div class="panel-header">
+                    <h3>AI Engine Settings</h3>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div>
+                        <label style="display:block; margin-bottom:8px; color:var(--text-secondary);">Anomaly
+                            Threshold</label>
+                        <input type="range" min="0" max="100" value="80" style="width:100%;">
+                        <div
+                            style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary);">
+                            <span>Relaxed (0.5)</span>
+                            <span>Strict (0.9)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeguard-healing-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubeguard-healing-service
+  template:
+    metadata:
+      labels:
+        app: kubeguard-healing-service
+    spec:
+      serviceAccountName: kubeguard-healing-sa
+      containers:
+      - name: healing-service
+        image: kubeguard/healing-service:latest
+        ports:
+        - containerPort: 8002
+        envFrom:
+        - configMapRef:
+            name: kubeguard-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubeguard-healing-service
+spec:
+  selector:
+    app: kubeguard-healing-service
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8002
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kubeguard-healing-sa
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubeguard-healing-role
+rules:
+- apiGroups: ["", "apps"]
+  resources: ["pods", "deployments"]
+  verbs: ["get", "list", "watch", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubeguard-healing-binding
+subjects:
+- kind: ServiceAccount
+  name: kubeguard-healing-sa
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: kubeguard-healing-role
+  apiGroup: rbac.authorization.k8s.io
